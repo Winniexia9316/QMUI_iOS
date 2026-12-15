@@ -24,14 +24,14 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nullable, class, nonatomic, readonly) NSMethodSignature *qmui_avoidExceptionSignature;
 
 /**
- 以 NSString 格式返回当前 NSMethodSignature 的 typeEncoding，例如 v@:
+ 按返回值和参数顺序生成不含栈偏移的类型编码，例如 v@:
  */
 @property(nullable, nonatomic, copy, readonly) NSString *qmui_typeString;
 
 /**
- 以 const char 格式返回当前 NSMethodSignature 的 typeEncoding，例如 v@:
+ 与 qmui_typeString 相同的类型编码。指针在签名对象存活期间有效。
  */
-@property(nullable, nonatomic, readonly) const char *qmui_typeEncoding;
+@property(nullable, nonatomic, readonly) const char *qmui_typeEncoding NS_RETURNS_INNER_POINTER;
 @end
 
 NS_ASSUME_NONNULL_END

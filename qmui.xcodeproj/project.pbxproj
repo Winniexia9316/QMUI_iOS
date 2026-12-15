@@ -344,6 +344,7 @@
 		D0D0D81B20C2B973000A33D8 /* UIBarItem+QMUIBadge.m in Sources */ = {isa = PBXBuildFile; fileRef = D0D0D81920C2B973000A33D8 /* UIBarItem+QMUIBadge.m */; };
 		D0ECA054261513230067BCC6 /* NSStringTests.m in Sources */ = {isa = PBXBuildFile; fileRef = D0ECA053261513230067BCC6 /* NSStringTests.m */; };
 		D0F0C7C2246A926600927A1A /* QMUICommonDefinesTests.m in Sources */ = {isa = PBXBuildFile; fileRef = D0F0C7C1246A926600927A1A /* QMUICommonDefinesTests.m */; };
+		E17ACB164793428C9493F38C /* QMUIPublicAPITests.m in Sources */ = {isa = PBXBuildFile; fileRef = E17ACB154793428C9493F38C /* QMUIPublicAPITests.m */; };
 		D0FB669821CBF00F00806600 /* UIInterface+QMUI.h in Headers */ = {isa = PBXBuildFile; fileRef = D0FB669621CBF00F00806600 /* UIInterface+QMUI.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		D0FB669921CBF00F00806600 /* UIInterface+QMUI.m in Sources */ = {isa = PBXBuildFile; fileRef = D0FB669721CBF00F00806600 /* UIInterface+QMUI.m */; };
 		FE1FBCA91E8BA61300C6C01A /* UITextField+QMUI.h in Headers */ = {isa = PBXBuildFile; fileRef = FE1FBCA71E8BA61300C6C01A /* UITextField+QMUI.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -718,6 +719,7 @@
 		D0D0D81920C2B973000A33D8 /* UIBarItem+QMUIBadge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIBarItem+QMUIBadge.m"; sourceTree = "<group>"; };
 		D0ECA053261513230067BCC6 /* NSStringTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NSStringTests.m; sourceTree = "<group>"; };
 		D0F0C7C1246A926600927A1A /* QMUICommonDefinesTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QMUICommonDefinesTests.m; sourceTree = "<group>"; };
+		E17ACB154793428C9493F38C /* QMUIPublicAPITests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = QMUIPublicAPITests.m; sourceTree = "<group>"; };
 		D0FB669621CBF00F00806600 /* UIInterface+QMUI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "UIInterface+QMUI.h"; sourceTree = "<group>"; };
 		D0FB669721CBF00F00806600 /* UIInterface+QMUI.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIInterface+QMUI.m"; sourceTree = "<group>"; };
 		FE0AFAD11D82B9D8000D21D9 /* QMUIKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = QMUIKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1372,6 +1374,7 @@
 			isa = PBXGroup;
 			children = (
 				D0F0C7C1246A926600927A1A /* QMUICommonDefinesTests.m */,
+				E17ACB154793428C9493F38C /* QMUIPublicAPITests.m */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -1703,6 +1706,7 @@
 				D00881762677B5870061CABF /* UIButtonTests.m in Sources */,
 				CD4EA57E228C443B00A55066 /* UIColorTests.m in Sources */,
 				D0F0C7C2246A926600927A1A /* QMUICommonDefinesTests.m in Sources */,
+				E17ACB164793428C9493F38C /* QMUIPublicAPITests.m in Sources */,
 				CDC006E522A804D800A81771 /* NSObjectTests.m in Sources */,
 				CD7A9A0D22C4AA2F0093DAB4 /* QMUIThemeTests.m in Sources */,
 			);

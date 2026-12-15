@@ -36,20 +36,40 @@ static NSString * const kAssetInfoSize = @"size";
     float imageSize;
 }
 
+// Match the current rendition requested by PHImageManager, ignoring sidecars.
++ (BOOL)isGIFWithPhotoResources:(NSArray<PHAssetResource *> *)resources {
+    PHAssetResource *photo = nil;
+    for (PHAssetResource *resource in resources) {
+        if (resource.type == PHAssetResourceTypeFullSizePhoto) {
+            photo = resource;
+            break;
+        }
+        if (resource.type == PHAssetResourceTypePhoto) {
+            photo = resource;
+        }
+    }
+    if (!photo) return NO;
+
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 260000
+    if (@available(iOS 26.0, *)) {
+        return [photo.contentType conformsToType:UTTypeGIF];
+    }
+#endif
+    return [photo.uniformTypeIdentifier isEqualToString:UTTypeGIF.identifier];
+}
+
 - (instancetype)initWithPHAsset:(PHAsset *)phAsset {
     if (self = [super init]) {
         _phAsset = phAsset;
         switch (phAsset.mediaType) {
             case PHAssetMediaTypeImage:
                 _assetType = QMUIAssetTypeImage;
-                if ([[phAsset qmui_valueForKey:@"uniformTypeIdentifier"] isEqualToString:UTTypeGIF.identifier]) {
+                if (phAsset.mediaSubtypes & PHAssetMediaSubtypePhotoLive) {
+                    _assetSubType = QMUIAssetSubTypeLivePhoto;
+                } else if ([QMUIAsset isGIFWithPhotoResources:[PHAssetResource assetResourcesForAsset:phAsset]]) {
                     _assetSubType = QMUIAssetSubTypeGIF;
                 } else {
-                    if (phAsset.mediaSubtypes & PHAssetMediaSubtypePhotoLive) {
-                        _assetSubType = QMUIAssetSubTypeLivePhoto;
-                    } else {
-                        _assetSubType = QMUIAssetSubTypeImage;
-                    }
+                    _assetSubType = QMUIAssetSubTypeImage;
                 }
                 break;
             case PHAssetMediaTypeVideo:

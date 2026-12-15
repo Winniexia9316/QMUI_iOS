@@ -77,10 +77,6 @@
         visibleViewController = self.selectedViewController;
     }
     
-    if ([visibleViewController isKindOfClass:NSClassFromString([NSString stringWithFormat:@"%@%@", @"AV", @"FullScreenViewController"])]) {
-        return visibleViewController.supportedInterfaceOrientations;
-    }
-    
     return [visibleViewController qmui_hasOverrideUIKitMethod:_cmd] ? [visibleViewController supportedInterfaceOrientations] : SupportedOrientationMask;
 }
 

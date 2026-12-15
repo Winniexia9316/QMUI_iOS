@@ -13,8 +13,8 @@
 //
 
 #import "NSMethodSignature+QMUI.h"
-#import "NSObject+QMUI.h"
-#import "QMUICore.h"
+#import <objc/runtime.h>
+#include <string.h>
 
 @implementation NSMethodSignature (QMUI)
 
@@ -31,14 +31,26 @@
 }
 
 - (NSString *)qmui_typeString {
-    BeginIgnorePerformSelectorLeaksWarning
-    NSString *typeString = [self performSelector:NSSelectorFromString([NSString stringWithFormat:@"_%@String", @"type"])];
-    EndIgnorePerformSelectorLeaksWarning
-    return typeString;
+    return [NSString stringWithUTF8String:self.qmui_typeEncoding];
 }
 
 - (const char *)qmui_typeEncoding {
-    return self.qmui_typeString.UTF8String;
+    // Keep the bytes alive with the signature, even across autorelease pools.
+    @synchronized (self) {
+        NSData *cached = objc_getAssociatedObject(self, _cmd);
+        if (cached) return cached.bytes;
+
+        const char *returnType = self.methodReturnType;
+        NSMutableData *types = [NSMutableData dataWithBytes:returnType length:strlen(returnType)];
+        // The argument list already includes self and _cmd.
+        for (NSUInteger index = 0; index < self.numberOfArguments; index++) {
+            const char *argument = [self getArgumentTypeAtIndex:index];
+            [types appendBytes:argument length:strlen(argument)];
+        }
+        [types appendBytes:"" length:1];
+        objc_setAssociatedObject(self, _cmd, types, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        return types.bytes;
+    }
 }
 
 @end

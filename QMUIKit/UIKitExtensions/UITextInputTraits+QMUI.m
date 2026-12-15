@@ -15,6 +15,20 @@
 #import "UITextInputTraits+QMUI.h"
 #import "QMUICore.h"
 
+// Setting keyboardAppearance while UIKit builds its own keyboard can cause
+// recursive initialization. Only style public controls and app-owned subclasses.
+static BOOL QMUIShouldManageKeyboardAppearance(UIView *input) {
+    Class cls = input.class;
+    if (!cls) return NO;
+    if (cls == UITextField.class || cls == UISearchTextField.class ||
+        cls == UITextView.class || cls == UISearchBar.class) {
+        return YES;
+    }
+    NSBundle *bundle = [NSBundle bundleForClass:cls];
+    NSBundle *app = NSBundle.mainBundle;
+    return [bundle isEqual:app] || [bundle.bundlePath hasPrefix:[app.bundlePath stringByAppendingString:@"/"]];
+}
+
 @interface NSObject ()
 
 @property(nonatomic, assign) BOOL qti_didInitialize;
@@ -41,25 +55,23 @@ QMUISynthesizeBOOLProperty(qti_setKeyboardAppearanceByQMUITheme, setQti_setKeybo
                     originSelectorIMP = (UIView<UITextInputTraits> * (*)(id, SEL, CGRect))originalIMPProvider();
                     UIView<UITextInputTraits> * result = originSelectorIMP(selfObject, originCMD, firstArgv);
                     
-                    if ([selfObject isKindOfClass:NSClassFromString(@"TUIEmojiSearchTextField")]) {
-                        // https://github.com/Tencent/QMUI_iOS/issues/1042 iOS 14 开始，系统的 emoji 键盘内部有一个搜索框 TUIEmojiSearchTextField，这个搜索框如果在 init 的时候设置 keyboardAppearance 会导致再次创建触发死循环，在这里过滤掉它
-                        // 另外它属于 emoji 键盘内部的 TextFied，其 keyboardAppearance 应该由业务的 UITextField、UITextView 驱动，因此 QMUI 也不应该去干预他
-                        return result;
+                    if (!QMUIShouldManageKeyboardAppearance(result)) return result;
+                    if (QMUICMIActivated && result.keyboardAppearance != KeyboardAppearance) {
+                        result.keyboardAppearance = KeyboardAppearance;
                     }
-                    if (QMUICMIActivated) selfObject.keyboardAppearance = KeyboardAppearance;
-                    selfObject.qti_didInitialize = YES;
+                    result.qti_didInitialize = YES;
                     return result;
                 };
             });
             
-            OverrideImplementation([inputClasses class], @selector(initWithCoder:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
+            OverrideImplementation(inputClass, @selector(initWithCoder:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
                 return ^UIView<UITextInputTraits> *(UIView<UITextInputTraits> *selfObject, NSCoder *firstArgv) {
                     
                     // call super
                     UIView<UITextInputTraits> * (*originSelectorIMP)(id, SEL, NSCoder *);
                     originSelectorIMP = (UIView<UITextInputTraits> * (*)(id, SEL, NSCoder *))originalIMPProvider();
                     UIView<UITextInputTraits> * result = originSelectorIMP(selfObject, originCMD, firstArgv);
-                    result.qti_didInitialize = YES;
+                    result.qti_didInitialize = QMUIShouldManageKeyboardAppearance(result);
                     return result;
                 };
             });
@@ -68,14 +80,14 @@ QMUISynthesizeBOOLProperty(qti_setKeyboardAppearanceByQMUITheme, setQti_setKeybo
             OverrideImplementation(inputClass, @selector(setKeyboardAppearance:), ^id(__unsafe_unretained Class originClass, SEL originCMD, IMP (^originalIMPProvider)(void)) {
                 return ^(UIView<UITextInputTraits> *selfObject, UIKeyboardAppearance keyboardAppearance) {
 
-                    BOOL valueChanged = selfObject.keyboardAppearance != keyboardAppearance;
+                    BOOL valueChanged = selfObject.qti_didInitialize && selfObject.keyboardAppearance != keyboardAppearance;
                     
                     // call super
                     void (*originSelectorIMP)(id, SEL, UIKeyboardAppearance);
                     originSelectorIMP = (void (*)(id, SEL, UIKeyboardAppearance))originalIMPProvider();
                     originSelectorIMP(selfObject, originCMD, keyboardAppearance);
                     
-                    if (selfObject.qti_didInitialize && valueChanged) {
+                    if (valueChanged) {
                         // 标志当前输入框希望有与配置表不一样的值，则在 QMUITheme 发生变化时不要替它自动切换
                         if (QMUICMIActivated && !selfObject.qti_setKeyboardAppearanceByQMUITheme) selfObject.qmui_hasCustomizedKeyboardAppearance = YES;
                         
@@ -96,6 +108,7 @@ QMUISynthesizeBOOLProperty(qmui_hasCustomizedKeyboardAppearance, setQmui_hasCust
 
 static char kAssociatedObjectKey_keyboardAppearance;
 - (void)setQmui_keyboardAppearance:(UIKeyboardAppearance)qmui_keyboardAppearance {
+    if (!QMUIShouldManageKeyboardAppearance((UIView *)self)) return;
     objc_setAssociatedObject(self, &kAssociatedObjectKey_keyboardAppearance, @(qmui_keyboardAppearance), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     self.qti_setKeyboardAppearanceByQMUITheme = YES;
     ((UIView<UITextInputTraits> *)self).keyboardAppearance = qmui_keyboardAppearance;
