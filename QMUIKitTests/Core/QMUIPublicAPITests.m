@@ -4,6 +4,7 @@
 #import <QMUIKit/QMUIKit.h>
 
 @interface QMUIAsset (ResourceTests)
++ (UIImageOrientation)imageOrientationForPropertyOrientation:(CGImagePropertyOrientation)orientation;
 + (BOOL)isGIFWithPhotoResources:(NSArray<PHAssetResource *> *)resources;
 @end
 
@@ -47,6 +48,19 @@
         for (NSUInteger index = 0; index < signature.numberOfArguments; index++) {
             XCTAssertEqual(strcmp([signature getArgumentTypeAtIndex:index], [decoded getArgumentTypeAtIndex:index]), 0);
         }
+    }
+}
+
+- (void)testPhotoOrientationMapping {
+    // EXIF codes 1...8 in the order specified by Image I/O.
+    UIImageOrientation expected[] = {
+        UIImageOrientationUp, UIImageOrientationUpMirrored,
+        UIImageOrientationDown, UIImageOrientationDownMirrored,
+        UIImageOrientationLeftMirrored, UIImageOrientationRight,
+        UIImageOrientationRightMirrored, UIImageOrientationLeft
+    };
+    for (int code = 1; code <= 8; code++) {
+        XCTAssertEqual([QMUIAsset imageOrientationForPropertyOrientation:(CGImagePropertyOrientation)code], expected[code - 1]);
     }
 }
 
